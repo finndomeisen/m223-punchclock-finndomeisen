@@ -12,7 +12,9 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.SecurityContext;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -38,8 +40,11 @@ public class EntryController {
     @Produces(MediaType.APPLICATION_JSON)
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Creates a new entry.", description = "Creates a new entry and returns the newly added entry.")
-    public EntryDto create(@Valid EntryDto entryDto) {
-        return entryService.createEntry(entryDto);
+    public EntryDto create(@Valid EntryDto entryDto, @Context SecurityContext securityContext) {
+        String username = securityContext.getUserPrincipal() == null
+                ? null
+                : securityContext.getUserPrincipal().getName();
+        return entryService.createEntry(entryDto, username);
     }
 
 

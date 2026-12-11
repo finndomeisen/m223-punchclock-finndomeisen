@@ -12,9 +12,11 @@ import jakarta.ws.rs.NotFoundException;
 
 import ch.zli.m223.dto.EntryDetailDto;
 import ch.zli.m223.dto.EntryDto;
+import ch.zli.m223.model.ApplicationUser;
 import ch.zli.m223.model.Category;
 import ch.zli.m223.model.Entry;
 import ch.zli.m223.model.Tag;
+import ch.zli.m223.repository.AuthRepository;
 import ch.zli.m223.repository.CategoryRepository;
 import ch.zli.m223.repository.EntryRepository;
 import ch.zli.m223.repository.TagRepository;
@@ -25,15 +27,25 @@ public class EntryService {
     private EntryRepository entryRepository;
 
     @Inject
+    private AuthRepository authRepository;
+
+    @Inject
     private CategoryRepository categoryRepository;
 
     @Inject
     private TagRepository tagRepository;
 
     @Transactional
-    public EntryDto createEntry(EntryDto dto) {
+    public EntryDto createEntry(EntryDto dto, String username) {
         Entry entry = new Entry();
         applyDto(entry, dto);
+        if (username != null) {
+            ApplicationUser user = authRepository.findByBenutzername(username);
+            if (user == null) {
+                throw new NotFoundException();
+            }
+            entry.setCreatedBy(user);
+        }
         entryRepository.persist(entry);
         return toDto(entry);
     }

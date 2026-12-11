@@ -27,6 +27,17 @@ public class Entry {
   @ManyToMany
   private Set<Tag> tags = new HashSet<>();
 
+  @ManyToOne
+  private ApplicationUser createdBy;
+
+  public ApplicationUser getCreatedBy() {
+    return createdBy;
+  }
+
+  public void setCreatedBy(ApplicationUser createdBy) {
+    this.createdBy = createdBy;
+  }
+
   public Set<Tag> getTags() {
     return tags;
   }
