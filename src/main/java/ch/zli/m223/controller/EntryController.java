@@ -7,20 +7,17 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
-import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import ch.zli.m223.dto.EntryDto;
-import ch.zli.m223.model.Entry;
 import ch.zli.m223.service.EntryService;
 
 @Path("/entries")
@@ -33,8 +30,8 @@ public class EntryController {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Index all Entries.", description = "Returns a list of all entries.")
-    public List<Entry> index() {
-        return entryService.findAll();
+    public List<EntryDto> index() {
+        return entryService.findAllDtos();
     }
 
     @POST
@@ -42,13 +39,7 @@ public class EntryController {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Creates a new entry.", description = "Creates a new entry and returns the newly added entry.")
     public EntryDto create(@Valid EntryDto entryDto) {
-        Entry entry = new Entry();
-        entry.setCheckIn(entryDto.getCheckIn());
-        entry.setCheckOut(entryDto.getCheckOut());
-
-        Entry createdEntry = entryService.createEntry(entry);
-        entryDto.setId(createdEntry.getId());
-        return entryDto;
+        return entryService.createEntry(entryDto);
     }
 
 
@@ -62,8 +53,8 @@ public class EntryController {
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void update(@PathParam("id") Long id, Entry entry) {
-        entryService.updateEntry(id, entry);
+    public EntryDto update(@PathParam("id") Long id, @Valid EntryDto entryDto) {
+        return entryService.updateEntry(id, entryDto);
     }
 
 }
